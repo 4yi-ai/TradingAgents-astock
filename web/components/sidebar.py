@@ -132,8 +132,37 @@ def _render_analysis_controls(raw_ticker: str, trade_date_value: date) -> None:
         st.caption("正在停止并清空，收尾完成后可重新开始。")
 
 
+def _seed_platform_env_defaults() -> None:
+    """Pre-select provider/base-url/models from environment-driven defaults.
+
+    A hosting platform can set LLM_PROVIDER / BACKEND_URL (or OPENAI_API_BASE)
+    / TEXT_MODEL etc. (folded into DEFAULT_CONFIG at import) so the sidebar
+    comes up ready to run. setdefault only — a user's own selection always
+    wins, and without those env vars nothing changes.
+    """
+    env_provider = DEFAULT_CONFIG["llm_provider"]
+    if os.getenv("LLM_PROVIDER") and env_provider in _PROVIDER_KEYS:
+        st.session_state.setdefault(
+            "llm_provider_idx", _PROVIDER_KEYS.index(env_provider)
+        )
+    if DEFAULT_CONFIG["backend_url"]:
+        st.session_state.setdefault("llm_base_url", DEFAULT_CONFIG["backend_url"])
+    if any(
+        os.getenv(name)
+        for name in ("TEXT_MODEL", "DEEP_THINK_MODEL", "QUICK_THINK_MODEL")
+    ):
+        st.session_state.setdefault(
+            "custom_quick_model", DEFAULT_CONFIG["quick_think_llm"]
+        )
+        st.session_state.setdefault(
+            "custom_deep_model", DEFAULT_CONFIG["deep_think_llm"]
+        )
+
+
 def _render_llm_config() -> None:
     """Render LLM provider and model selection controls."""
+
+    _seed_platform_env_defaults()
 
     provider_idx = st.selectbox(
         "LLM 供应商",

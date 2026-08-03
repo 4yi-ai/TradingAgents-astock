@@ -196,6 +196,13 @@ ANTHROPIC_AUTH_TOKEN=your-kimi-token
 # ── 方案 H：任意 OpenAI 兼容网关（9Router / AI Router / 自建代理）──
 OPENAI_COMPATIBLE_API_KEY=sk-xxx     # 也接受 OPENAI_API_KEY
 BACKEND_URL=https://your-relay.example/v1   # 你的网关地址（也可在 Web 侧栏「API Base URL」填）
+
+# ── 托管平台预配置（可选）────────────────────────────
+# 托管/容器平台可用环境变量把 Web UI 预配置到开箱即用（用户仍可在侧栏改）：
+# LLM_PROVIDER=openai_compatible     # 预选供应商
+# OPENAI_API_BASE=https://gw/api/v1  # BACKEND_URL 的别名（OPENAI_BASE_URL 也接受）
+# TEXT_MODEL=your-model              # 同时设定深度/快速思考模型
+# DEEP_THINK_MODEL= / QUICK_THINK_MODEL=   # 分别覆盖 TEXT_MODEL
 ```
 
 ### 3. 运行分析

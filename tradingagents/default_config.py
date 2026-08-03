@@ -12,15 +12,25 @@ DEFAULT_CONFIG = {
     # Pending entries are never pruned. None disables rotation entirely.
     "memory_log_max_entries": None,
     # LLM settings
-    "llm_provider": "openai",
-    "deep_think_llm": "gpt-5.4",
-    "quick_think_llm": "gpt-5.4-mini",
+    # All four can be preconfigured via environment so a hosting platform
+    # (e.g. an app catalog injecting an OpenAI-compatible gateway) can wire
+    # provider/endpoint/models without user interaction. Empty strings are
+    # treated as unset. TEXT_MODEL seeds both think models; DEEP_THINK_MODEL /
+    # QUICK_THINK_MODEL override it individually.
+    "llm_provider": os.getenv("LLM_PROVIDER") or "openai",
+    "deep_think_llm": os.getenv("DEEP_THINK_MODEL") or os.getenv("TEXT_MODEL") or "gpt-5.4",
+    "quick_think_llm": os.getenv("QUICK_THINK_MODEL") or os.getenv("TEXT_MODEL") or "gpt-5.4-mini",
     # When None, each provider's client falls back to its own default endpoint
     # (api.openai.com for OpenAI, generativelanguage.googleapis.com for Gemini, ...).
     # The CLI overrides this per provider when the user picks one. Keeping a
     # provider-specific URL here would leak (e.g. OpenAI's /v1 was previously
     # being forwarded to Gemini, producing malformed request URLs).
-    "backend_url": None,
+    # BACKEND_URL is the repo's own convention; OPENAI_API_BASE / OPENAI_BASE_URL
+    # are accepted as common aliases used by hosting platforms and SDKs.
+    "backend_url": os.getenv("BACKEND_URL")
+    or os.getenv("OPENAI_API_BASE")
+    or os.getenv("OPENAI_BASE_URL")
+    or None,
     # Provider-specific thinking configuration
     "google_thinking_level": None,      # "high", "minimal", etc.
     "openai_reasoning_effort": None,    # "medium", "high", "low"
