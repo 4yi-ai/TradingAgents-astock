@@ -1,7 +1,9 @@
 services:
-  # CLI（默认）：docker compose run --rm tradingagents
+  # CLI：docker compose run --rm tradingagents
+  # （镜像默认入口现在是 web UI，CLI 服务需显式指回 tradingagents）
   tradingagents:
     build: .
+    entrypoint: ["tradingagents"]
     env_file:
       - .env
     volumes:
@@ -38,6 +40,7 @@ services:
 
   tradingagents-ollama:
     build: .
+    entrypoint: ["tradingagents"]
     env_file:
       - .env
     environment:

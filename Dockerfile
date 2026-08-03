@@ -40,4 +40,15 @@ RUN mkdir -p /home/appuser/.tradingagents/cache \
 
 COPY --from=builder --chown=appuser:appuser /build .
 
-ENTRYPOINT ["tradingagents"]
+# Default to the headless Streamlit web UI so the image is directly deployable
+# on container platforms (health endpoint: /_stcore/health). The CLI is still
+# available via `docker run --entrypoint tradingagents ...` or the compose
+# `tradingagents` service, which sets that entrypoint explicitly.
+ENV STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
+    STREAMLIT_SERVER_PORT=8501 \
+    STREAMLIT_SERVER_HEADLESS=true \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+
+EXPOSE 8501
+
+ENTRYPOINT ["tradingagents-web"]
