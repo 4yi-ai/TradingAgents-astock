@@ -90,3 +90,28 @@ def test_specific_think_models_override_text_model():
     )
     assert config["deep_think_llm"] == "glm-5"
     assert config["quick_think_llm"] == "deepseek-v4"
+
+
+def test_openai_api_base_alone_implies_openai_compatible():
+    # A hosting platform that injects only OPENAI_API_BASE + OPENAI_API_KEY
+    # (no explicit LLM_PROVIDER) intends the generic chat/completions path.
+    config = _reload_with_env(
+        _clean_env({"OPENAI_API_BASE": "https://gw.example/api/v1"})
+    )
+    assert config["llm_provider"] == "openai_compatible"
+
+
+def test_backend_url_alone_keeps_openai_default():
+    # BACKEND_URL is the repo's long-standing proxy convention for official
+    # providers — it must NOT flip the provider.
+    config = _reload_with_env(_clean_env({"BACKEND_URL": "https://proxy.example/v1"}))
+    assert config["llm_provider"] == "openai"
+
+
+def test_explicit_llm_provider_wins_over_api_base_inference():
+    config = _reload_with_env(
+        _clean_env(
+            {"OPENAI_API_BASE": "https://gw.example/api/v1", "LLM_PROVIDER": "openai"}
+        )
+    )
+    assert config["llm_provider"] == "openai"

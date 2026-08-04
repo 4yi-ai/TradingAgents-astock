@@ -17,7 +17,17 @@ DEFAULT_CONFIG = {
     # provider/endpoint/models without user interaction. Empty strings are
     # treated as unset. TEXT_MODEL seeds both think models; DEEP_THINK_MODEL /
     # QUICK_THINK_MODEL override it individually.
-    "llm_provider": os.getenv("LLM_PROVIDER") or "openai",
+    # OPENAI_API_BASE / OPENAI_BASE_URL are only ever set by hosting platforms
+    # injecting an OpenAI-compatible gateway, so their presence (without an
+    # explicit LLM_PROVIDER) implies the generic chat/completions path.
+    # BACKEND_URL — the repo's own proxy convention for official providers —
+    # deliberately does NOT flip the provider.
+    "llm_provider": os.getenv("LLM_PROVIDER")
+    or (
+        "openai_compatible"
+        if (os.getenv("OPENAI_API_BASE") or os.getenv("OPENAI_BASE_URL"))
+        else "openai"
+    ),
     "deep_think_llm": os.getenv("DEEP_THINK_MODEL") or os.getenv("TEXT_MODEL") or "gpt-5.4",
     "quick_think_llm": os.getenv("QUICK_THINK_MODEL") or os.getenv("TEXT_MODEL") or "gpt-5.4-mini",
     # When None, each provider's client falls back to its own default endpoint

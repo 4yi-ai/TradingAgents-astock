@@ -141,7 +141,12 @@ def _seed_platform_env_defaults() -> None:
     wins, and without those env vars nothing changes.
     """
     env_provider = DEFAULT_CONFIG["llm_provider"]
-    if os.getenv("LLM_PROVIDER") and env_provider in _PROVIDER_KEYS:
+    provider_preconfigured = bool(
+        os.getenv("LLM_PROVIDER")
+        or os.getenv("OPENAI_API_BASE")
+        or os.getenv("OPENAI_BASE_URL")
+    )
+    if provider_preconfigured and env_provider in _PROVIDER_KEYS:
         st.session_state.setdefault(
             "llm_provider_idx", _PROVIDER_KEYS.index(env_provider)
         )
