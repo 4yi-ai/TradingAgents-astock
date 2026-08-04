@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "services": [
+    {
+      "name": "web",
+      "dockerfile": "Dockerfile",
+      "context": ".",
+      "route": "public",
+      "port": 8501,
+      "healthPath": "/_stcore/health",
+      "storage": {
+        "sizeGb": 10,
+        "mountPath": "/home/appuser/.tradingagents",
+        "fsGroup": 1000
+      },
+      "resources": {
+        "cpu": 1,
+        "memoryMb": 2048
+      }
+    }
+  ]
+}
