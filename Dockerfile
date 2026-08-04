@@ -44,10 +44,17 @@ COPY --from=builder --chown=appuser:appuser /build .
 # on container platforms (health endpoint: /_stcore/health). The CLI is still
 # available via `docker run --entrypoint tradingagents ...` or the compose
 # `tradingagents` service, which sets that entrypoint explicitly.
+# CORS/XSRF must BOTH be off (Streamlit force-re-enables CORS while XSRF is
+# on): behind a reverse proxy that rewrites Host, Streamlit rejects the
+# WebSocket handshake with "Rejecting WebSocket connection from disallowed
+# origin" and the UI hangs on the skeleton. Safe here — the hosting platform
+# authenticates every request before it reaches this container.
 ENV STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
     STREAMLIT_SERVER_PORT=8501 \
     STREAMLIT_SERVER_HEADLESS=true \
-    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false \
+    STREAMLIT_SERVER_ENABLE_CORS=false \
+    STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION=false
 
 EXPOSE 8501
 
